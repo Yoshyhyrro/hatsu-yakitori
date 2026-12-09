@@ -30,3 +30,4 @@ open import CayleyDicksonQuiver.AbelianCurse.CliffordDerivation
 open import CayleyDicksonQuiver.AbelianCurse.CliffordSectors
 open import CayleyDicksonQuiver.AssociatorRelation
 open import CayleyDicksonQuiver.AbelianCurse.CappedResidue
+open import CayleyDicksonQuiver.AbelianCurse.CappedOrbit
