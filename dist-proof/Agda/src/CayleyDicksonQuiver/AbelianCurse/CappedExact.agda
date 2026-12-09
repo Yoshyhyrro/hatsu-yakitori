@@ -75,8 +75,11 @@ module Rep (n : ℕ) where
   Represents exact  x y = cap x ≡ y
   Represents approx x y = Σ ℕ (λ k → x ≡ y + k * M)
 
-  Capped : Exactness → ℕ → Set
-  Capped e x = Σ ℕ (Represents e x)
+  -- Not to be confused with Cap.Capped of CappedResidue.agda, the set of the fixed
+  -- points of cap: Represented e x is a number y together with a proof that y
+  -- stands for the true number x.
+  Represented : Exactness → ℕ → Set
+  Represented e x = Σ ℕ (Represents e x)
 
   -- Once the guard holds, the size is known again.
   approx-promote : ∀ {x y} → M ≤ y → Represents approx x y → Represents exact x (cap y)
