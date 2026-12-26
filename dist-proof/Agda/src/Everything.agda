@@ -33,3 +33,4 @@ open import CayleyDicksonQuiver.AbelianCurse.CappedResidue
 open import CayleyDicksonQuiver.AbelianCurse.CappedOrbit
 open import CayleyDicksonQuiver.AbelianCurse.CappedExact
 open import CayleyDicksonQuiver.AbelianCurse.CapAff
+open imoprt CayleyDicksonQuiver.AbelianCurse.TruncatedCurvatureTorsion
