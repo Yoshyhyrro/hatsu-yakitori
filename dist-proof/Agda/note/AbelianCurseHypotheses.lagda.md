@@ -46,9 +46,7 @@ points to under `CayleyDicksonQuiver.AbelianCurse/` are, as of this
 writing, `--safe`-clean and hole-free on their own terms -- but that is
 because each proves only a small, concrete instance, not a general
 theorem. This file is prose plus pointers, not itself meant to
-type-check, and CI never touches it. Do not import anything under
-`CayleyDicksonQuiver.AbelianCurse` from `Everything.agda` while the
-direction is still being chosen.
+type-check, and CI never touches it. 
 
 ## Confirmed instances
 
