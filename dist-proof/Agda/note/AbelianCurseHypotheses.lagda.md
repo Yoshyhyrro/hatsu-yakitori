@@ -1107,7 +1107,9 @@ a sector with nontrivial cocycle.
   `dim B = 11·2^(K-6) - 1` for `K = 6..9` (a fit to four values, not
   proved), so about 11/32 of the top central characters are revived. At
   `K = 6` the commutator part `[a_2,a_3]` also reaches the top degree and
-  the sampled span of `F` is 28-dimensional, larger than `B`.
+  the span of `F` is 28-dimensional, larger than `B` (exact rank, not a
+  sample; over `ℤ` it carries torsion, see "Integral curvature lattice at
+  `K = 6`" below).
 - Reading. On the free algebra `χ_0` does not revive. What creates a
   centre is not a connection on the free algebra but a *quotient by
   relations* (the Clifford relations make `Z` central), which is the
@@ -1150,6 +1152,15 @@ carry no curvature, so they revive nothing. The data fit
 "pure-`∂_2`" `7·2^{K-6}`, "pure-`∂_3`" `3·2^{K-6}`, "shared"
 `2^{K-6}-1`.
 
+*The same complex over `ℤ`* (`K = 5..9`, exact integer elimination and
+Smith normal form outside Agda, own implementation cross-checked against
+sympy). Every nonzero invariant factor of `d¹` is 1: `B` is saturated in
+`A_{K-1}(ℤ)`, so `H²` is free over `ℤ` and the linear part has no torsion
+sector. `H¹` is free of rank 2, and `(z^{2+s}, 0)`, `(0, z^{3+s})` together
+with `im d⁰` generate `ker d¹` over `ℤ`, not only over `ℚ`:
+`ker d¹ = im d⁰ ⊕ ℤ(z^{2+s},0) ⊕ ℤ(0,z^{3+s})`. All ranks in the table
+above were reproduced.
+
 *Chirality.* The duality `φ` (`x ↦ z`, `y ↦ -y`) is an involutive
 automorphism and conjugates the family `∂_l` (which fixes `z`) to
 `∂~_m = φ ∂_m φ` (which fixes `x`). Each family is abelian, but
@@ -1173,7 +1184,7 @@ generators: there is no new central element, and the algebra is not
 | character `χ_k`, class `2k ∈ ℤ/M` | functional `λ ∈ A_{K-1}^*`, class `λ(F)` |
 | trivial iff `M | 2k` | trivial iff `λ(F) = 0`; over all linear twists iff `λ ⟂ B` |
 | rank-1 centre | centre of dimension `2^{K-1}`: `B = B₂ + B₃` splits |
-| second trivial sector `χ(Z) = -1` (factor 2) | no analogue seen (`ℚ` coefficients) |
+| second trivial sector `χ(Z) = -1` (factor 2) | none over `ℚ`; over `ℤ` at `K = 6`, functionals trivial on all curvature only mod 2 and mod 3 (below); same mechanism not shown |
 
 The guess "chirality element `Z` ↔ splitting of `B`" is not confirmed:
 in the Heisenberg group the pairing is a single alternating form and
@@ -1192,6 +1203,88 @@ next checks: the commutators `[∂_l, ∂_m]` on those truncations (the
 150-word experiment above, truncated), and the duality that relates the
 word space of AC4 to the Lie algebra of AC2, which the naive comparison
 above shows has to be taken into account.
+
+#### AC4 probe -- integral curvature lattice at `K = 6` (`TruncatedCurvatureTorsion`)
+
+At `K = 6` the shift is `s = 0` (`a_2 ∈ A_2`, `a_3 ∈ A_3`), and both the
+linear part and the commutator part of
+`F = ∂_2 a_3 - ∂_3 a_2 + [a_2, a_3]` land in the top degree `A_5`. Let
+`L ⊂ A_5(ℤ)` be the `ℤ`-span of all curvature values. Since `∂_l` is
+linear and `[,]` bilinear, `F(a+b) - F(a) - F(b) = [a_2, b_3] + [b_2, a_3]`,
+so `L` is spanned by the 12 values `F(a, 0) = -∂_3 a`, `F(0, b) = ∂_2 b`
+on basis words and the 32 brackets `[a, b]`, `a ∈ A_2`, `b ∈ A_3`
+(a hand argument, not formalized).
+
+Computed outside Agda (same method as the paragraph on the complex over
+`ℤ` above):
+
+- `rank L = 28` exactly; the brackets alone span 24, and the dead dual
+  locus `L^⊥ ⊂ A_5^*` is 4-dimensional.
+- `A_5(ℤ) / L ≅ ℤ^4 ⊕ ℤ/6`. The linear lattice `B = ∂_2 A_3 + ∂_3 A_2` and
+  the bracket lattice `[A_2, A_3]` are each saturated (all invariant
+  factors 1); the `ℤ/6` appears only in their sum. Consistently, the rank
+  of the 44 x 32 generator matrix modulo `p` is 27 at `p = 2, 3` and 28 at
+  `p = 5, 7, 11`.
+
+Checked in `CayleyDicksonQuiver.AbelianCurse.TruncatedCurvatureTorsion`
+(`--safe`, type-checked under Agda 2.8.0 / standard-library 2.3, the CI
+versions; no postulates or holes; four deliberately false variants --
+divisibility by 4, a claim that `6v ∉ L`, and two wrong combinations --
+were confirmed to be rejected):
+
+- The 44 generators are defined from `FMZVDerivation.partial` and
+  `FreeLie.nc-lie` as curvature values and their polarizations, not
+  entered by hand (`generators`, `generators-count`,
+  `generators-in-degree-5`, `polar-is-bracket`).
+- `six-v-identity`: for `v = xxyxy + xxyyy`,
+
+  ```
+  6v = ∂_2(-xxx + xxy - yxy - yyy) - ∂_3(-xx + 2 xy)
+       - [xx,xxy] + [xx,yyy] - [xy,xxy] - [xy,xyx] + 2[xy,xyy]
+       + [xy,yxx] - [xy,yyx] - 2[yy,xxy] - [yy,xyy] + [yy,yxx]
+  ```
+
+  as an identity of `NCPoly` (stated as `nc-sub ... ≡ []`, since equal
+  polynomials need not be equal lists); `six-v-in-L` is the same
+  combination read against the generators.
+- `coeffs-lincomb`: the coefficient vector of an integer combination of
+  the generators is the generator matrix applied to the coefficients.
+  Proved for all `NCPoly`, through the normalization in `nc-add-term`
+  (`coeff-add-term`, `coeff-add-sum`, `coeff-scale`). This is what makes
+  the next item a statement about combinations in the free algebra rather
+  than about a hand-made matrix.
+- `v-not-in-L`, `two-v-not-in-L`, `three-v-not-in-L`, `order-exactly-6`:
+  for every integer coefficient row, the coefficient vectors of `v`, `2v`,
+  `3v` differ from that of the combination. The certificates are
+  `λ_2 = xxyxy + xyxxy + xyxyx + xyxyy + xyyxy + yxxyx + yxyxx + yxyxy +
+  yxyyx + yyxyx`, even on every generator with `λ_2(v) = 1`, and a
+  20-term `λ_3`, divisible by 3 on every generator with `λ_3(v) = 2`;
+  the argument is Lemma 2′ (`left-kernel-mod-annihilates-image-gen`),
+  its hypothesis decided by computation. So the class of `v` in
+  `A_5(ℤ) / L` has order exactly 6.
+- `dead₁-kills-L` ... `dead₄-kills-L`: four functionals (`x^5`, `y^5` and
+  two of 15 terms) vanish on `L` (Lemma 2), so `rank L ≤ 28`.
+- `flat-left`, `flat-right`, `flat-both`: the flat twists `(z^2, 0)`,
+  `(0, z^3)` and their sum have zero curvature, bracket included.
+
+Not proved in Agda: `rank L ≥ 28`, hence neither the isomorphism
+`A_5(ℤ)/L ≅ ℤ^4 ⊕ ℤ/6` nor that `v` generates the torsion (which follows
+from it); that `L` is the `ℤ`-span of the curvature values (the
+polarization argument above); anything for `K ≠ 6`. The module was not
+type-checked under Agda 2.6.3 / standard-library 1.7.3.
+
+Reading. Over `ℚ` the trivial sectors at `K = 6` are `L^⊥` (4-dimensional,
+the dead dual). Over `ℤ` there are in addition characters of `A_5` that
+are trivial on every curvature value only modulo 2 (`λ_2`) and modulo 3
+(`λ_3`) without being reductions of elements of `L^⊥`. That is the
+shape of the Heisenberg model's second trivial sector `χ(Z) = -1`, which
+comes from the 2 in `[X,Y] = 2Z` (`CliffordSectors`); here a 3 occurs as
+well, and no mechanism producing 6 is derived, so the correspondence is a
+resemblance, not a result. The torsion is supported at the primes
+`{2, 3}`; see the AC5 addendum for what that means in `𝒜`. Natural next
+checks: the other mixed-resonance points `K = l + m + 1`, e.g.
+`(∂_2, ∂_4)` at `K = 7` and `(∂_3, ∂_4)`, `(∂_2, ∂_5)` at `K = 8`, to see
+whether torsion occurs there and at which primes.
 
 ### AC5 — Finite MZVs as sections, ultraproducts as stalks (non-constructive)
 
@@ -1282,6 +1375,13 @@ integral data, the map into `𝒜` forgets exactly the torsion
 supported part is where the finer invariants (the Smith form) live. This
 is a loss for the map "integral data -> `𝒜`", not for the map
 `𝒜 -> 𝒜/𝔪_U` that AC5 asks about.
+
+A second instance of the same loss, from a different source: the
+curvature lattice of the AC4 probe at `K = 6` has cokernel
+`ℤ^4 ⊕ ℤ/6` (see "Integral curvature lattice at `K = 6`" under AC4). Its
+torsion is supported at the primes `{2, 3}` (the rank drops modulo 2 and
+3 only), so it too is erased in `𝒜`, which keeps only the free rank 4.
+Recorded as a cross-reference; it does not bear on the choice of `U`.
 
 Where `U` starts to matter. A sequence that is not eventually constant,
 for example the indicator `S` of the primes `p ≡ 1 (mod 4)` ("`-1` is a
