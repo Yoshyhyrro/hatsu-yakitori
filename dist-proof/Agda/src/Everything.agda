@@ -34,3 +34,4 @@ open import CayleyDicksonQuiver.AbelianCurse.CappedOrbit
 open import CayleyDicksonQuiver.AbelianCurse.CappedExact
 open import CayleyDicksonQuiver.AbelianCurse.CapAff
 open import CayleyDicksonQuiver.AbelianCurse.TruncatedCurvatureTorsion
+open import CayleyDicksonQuiver.AbelianCurse.FrobeniusDefect

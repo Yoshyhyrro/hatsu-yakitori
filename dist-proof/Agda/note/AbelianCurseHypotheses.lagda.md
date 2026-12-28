@@ -522,6 +522,10 @@ used to sit at the end of that file.)
   commutator-shaped instance with an explicit group: the loss
   `[H,H] = {1 + 2kZ}` is computed exactly, and the bracket's descent is
   the invariance half.
+- **AC11** (`FrobeniusDefect`; candidate, below). `U` = the rational
+  class of a curvature lattice of the AC4 probe; `S` = the Frobenius
+  defect `δ_{p,l} = (∂_{pl} - ∂_l^p)/p`, which produces the integral
+  classes that `U` cannot see.
 
 No single formula unifies how `S` is built across these: AC2, AC3 and
 AC10 recover a multiplicative (group-commutator) invariant, AC6 and AC7
@@ -791,6 +795,85 @@ standard library). `S³ = 4S` there is not a consequence of
 At `N = 1, S = 2` the form is `-(x - y)²` and `X + Y` is a nonzero
 element of square zero (`nilpotent-example`); whether the sedenion
 zero-divisor pairs realise this degeneration is open.
+
+### AC11 -- the Frobenius defect of the IKZ derivations (`FrobeniusDefect`; candidate)
+
+Setting. The curvature lattices of the AC4 probe (`TruncatedCurvatureTorsion`,
+"Other resonance points over `ℤ`") carry torsion. Over `ℚ` it is
+invisible: `U`, the rational class modulo the lattice, identifies a
+torsion class with 0. The question is which operator produces exactly
+these classes.
+
+The operator. The derivations `∂_l` commute and satisfy
+`∂_{pl} ≡ ∂_l^p (mod p)` (sketch: with `u = x⁻¹ - z⁻¹`, `∂_n u = -z^n u`
+and `∂_n z = 0`, so `∂_l^p u = (-1)^p z^{pl} u ≡ ∂_{pl} u`; checked on `x`
+and `y` for ten pairs `(p, l)`, not formalized). So
+
+    δ_{p,l} = (∂_{pl} - ∂_l^p) / p
+
+is integral. It has the shape of Buium's arithmetic derivation (AC6),
+`δ(a) = (φ(a) - a^p)/p`, with the lift `∂_l ↦ ∂_{pl}` in the place of `φ`
+and the `p`-th power of `∂_l` in the place of `a^p`. That is a likeness of
+form; no map between the two settings is constructed.
+
+Checked in `CayleyDicksonQuiver.AbelianCurse.FrobeniusDefect` (`--safe`, no
+postulates or holes; Agda 2.6.3 / standard-library 2.1.1 only; three false
+variants rejected), for `p = 2`, `l = 2` at degree 6, with
+`B = ∂_2 A_4 + ∂_4 A_2 ⊂ A_6(ℤ)` (20 generators):
+
+- `defect-even-x`, `defect-even-y`: `∂_4 - ∂_2²` has even coefficients on
+  `x` and `y`; `frob-xx` ... `frob-yy`: `∂_4 w - ∂_2(∂_2 w) = 2δ(w)` for
+  the four words `w` of `A_2`, with `δ(w)` explicit.
+- `two-δ-in-B-*`: `2δ(w) ∈ B`, the combination computed from `∂_2 w`.
+- `δ-not-in-B-*`, `combo-*-not-in-B`: `δ(xy)`, `δ(yx)`, `δ(yy)` and all
+  seven nonzero 0/1 combinations of them are not in `B` (three 4- and
+  5-term certificates, even on `B`, Lemma 2′). So they generate a
+  subgroup `(ℤ/2)³` of the torsion of `A_6(ℤ)/B`.
+- `vacuum-relation`, `defect-z²`: `δ(xx) + δ(xy) + δ(yx) + δ(yy) = 0`,
+  because the sum is the defect of `z²` and `∂_l z = 0`.
+
+Computed outside Agda (exact Smith normal form): the torsion of
+`A_6(ℤ)/B` is exactly `(ℤ/2)³` and `B + δ(A_2)` is saturated, so here the
+defect produces all of the torsion, and any three of the four `δ(w)`
+suffice.
+
+Peeling the torsion of all splits of one degree (necklaces, as in "All
+splits of one degree together" above): divide the row of a periodic input
+`u^k` by `k` (its symmetry factor), then add the defect rows
+`δ_{p,l}(w)` for `p ∈ {2, 3, 5, 7}`, `pl ≤ n - 1`:
+
+| `n` | as computed | symmetry factors | + Frobenius defects |
+|---|---|---|---|
+| 3 to 7 | `lcm(1..n-1)` and smaller | none | none |
+| 8 | ..., 420 | 2, 2 | none |
+| 9 | ..., 840 | 6, 6 | none |
+| 10 | ..., 2520 | 2 (eight), 12, 12 | 2, 2 |
+| 11 | ..., 2520 | 2 (nine), 6 (five), 60, 60 | 2, 2 |
+
+So up to `n = 9` the torsion is accounted for by two second operators,
+the symmetry factor of periodic words (in `TruncatedCurvatureTorsion`:
+`∂_2(xxx) = 3h`, `∂_3(xx) = 2h′`) and the Frobenius defect. At
+`n = 10, 11` a `(ℤ/2)²` remains. It is not carried by the periodic words
+whose stabilizer acts by `-1` when the letters are odd (there are none at
+`n = 11`; killing them at `n = 10` does not remove it); it involves the
+aperiodic necklaces. Candidates not yet tried: the mod-4 layer
+(`∂_{4l}` against `∂_l^4`) and relations among compositions `∂_a ∂_b`.
+
+Observation, not a result: on the trivial sectors `L^⊥` of all splits of
+degree `n`, the symmetric form `B(f,g) = (-1)^n Σ_c period(c) f(c) g(τc)`
+(`τ` the reversal with sign) is definite and unimodular for `n = 3, 4, 5`,
+where `L^⊥` is spanned by `x^n` and `y^n` (stabilizer `C_n`, norm `±1`),
+and indefinite from `n = 6` on (signatures `(3,1)`, `(1,3)`, `(6,3)`,
+`(6,8)`, `(15,11)` for `n = 6..10`), never degenerate up to `n = 10`. The
+determinants carry primes without visible structure (173 at `n = 9`, 8443
+at `n = 10`), so the weight `period(c)` is probably not the natural one.
+
+Reading against the Abelian Curse. `U` loses the torsion classes; the
+symmetry factor and the defect `δ_{p,l}` produce them, and in the case
+checked in Agda the defect produces all of them. Not stated against
+`Algebra.Separates`; what is open is a second operator for the last
+`(ℤ/2)²` at `n = 10, 11`, and whether `δ_{p,l}` keeps producing all of the
+Frobenius part at higher degree.
 
 ## Shape-alike, not confirmed instances
 
