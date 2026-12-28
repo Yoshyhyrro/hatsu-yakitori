@@ -1277,12 +1277,106 @@ are trivial on every curvature value only modulo 2 (`λ_2`) and modulo 3
 (`λ_3`) without being reductions of elements of `L^⊥`. That is the
 shape of the Heisenberg model's second trivial sector `χ(Z) = -1`, which
 comes from the 2 in `[X,Y] = 2Z` (`CliffordSectors`); here a 3 occurs as
-well, and no mechanism producing 6 is derived, so the correspondence is a
-resemblance, not a result. The torsion is supported at the primes
-`{2, 3}`; see the AC5 addendum for what that means in `𝒜`. Natural next
-checks: the other mixed-resonance points `K = l + m + 1`, e.g.
-`(∂_2, ∂_4)` at `K = 7` and `(∂_3, ∂_4)`, `(∂_2, ∂_5)` at `K = 8`, to see
-whether torsion occurs there and at which primes.
+well. The mechanism producing 6 is now derived (next paragraph), but it is
+not the Heisenberg one, so the correspondence with `χ(Z) = -1` remains a
+resemblance. The torsion is supported at the primes `{2, 3}`; see the AC5
+addendum for what that means in `𝒜`.
+
+*Where the 6 comes from* (`TruncatedCurvatureTorsion`, section "Where the
+6 comes from"; type-checked under Agda 2.6.3 / standard-library 2.1.1
+only, three false variants rejected). Modulo the brackets `[A_2, A_3]` a
+word of `A_5` equals its rotation by two letters,
+`u - rot²(u) = [u_1u_2, u_3u_4u_5]`, hence by any number of letters. So the
+bracket part of `L` identifies `A_5` with the free module on cyclic words,
+and the linear part acts there. `∂_2(xxx)` is the sum of three rotations of
+`x³zy`, and `∂_3(xx)` of two rotations of `x²z²y`:
+
+```
+∂_2(xxx) = 3h  + B ,   h  = xxxxy + xxxyy                 (x³ z y)
+∂_3(xx)  = 2h′ + B′,   h′ = xxxxy + xxxyy + xxyxy + xxyyy  (x² z² y)
+```
+
+with `B, B′` explicit bracket sums (`d2-xxx`, `d3-xx`), and `v = h′ - h`
+as polynomials (`v-is-h′-minus-h`). Hence `6v = 3(2h′) - 2(3h)`
+(`six-v-explained`): the 6 is `lcm(3, 2)`, the lengths of the cyclic words
+`x³` and `x²` that `∂_2` and `∂_3` hit. With the existing certificates,
+`h, 2h ∉ L` (`λ_3(h) = -2`) and `h′ ∉ L` (`λ_2(h′) = 1`): in `A_5(ℤ)/L`
+the classes of `h` and `h′` have order exactly 3 and 2 (`three-h-in-L`,
+`two-h′-in-L`, `h-not-in-L`, `two-h-not-in-L`, `h′-not-in-L`).
+
+#### AC4 probe -- other resonance points over `ℤ` (outside Agda)
+
+Exact Smith normal forms (PARI `matsnf`, cross-checked with FLINT; for the
+table, every dead and every torsion certificate was verified as
+`M λ ≡ 0 (mod d)`). `L` is spanned by `∂_l A_{m+s}`, `∂_m A_{l+s}` and,
+when the commutator part reaches `A_{K-1}`, the brackets.
+
+| kind | `(l,m,K)` | `dim A_{K-1}` | rank `L` | dead | torsion | linear part: rank, torsion |
+|---|---|---|---|---|---|---|
+| mixed | (2,3,6) | 32 | 28 | 4 | 6 | 10, none |
+| mixed | (2,4,7) | 64 | 50 | 14 | 2,2,2,2 | 18, 2,2,2 |
+| mixed | (2,5,8) | 128 | 116 | 12 | 10 | 34, none |
+| mixed | (3,4,8) | 128 | 115 | 13 | 2,12 | 22, none |
+| linear | (2,3,7) | 64 | 21 | 43 | none | 21, none |
+| linear | (2,3,8) | 128 | 43 | 85 | none | 43, none |
+| linear | (2,4,8) | 128 | 37 | 91 | 2 (six times) | 37, 2 (six times) |
+| linear, `s = -1` | (2,3,5) | 16 | 4 | 12 | none | 4, none |
+| quadratic | (2,3,4) | 8 | 4 | 4 | none | -- |
+| quadratic | (3,4,6) | 32 | 24 | 8 | none | -- |
+
+(The `s = -1` row is the lattice spanned by `(a, 0)` and `(0, b)`, both on
+the commuting locus; it is not the commuting locus itself.)
+
+Two sources of torsion, each with a derivation:
+
+- *Cyclic words* (mixed resonance). For `g = gcd(l,m)` the brackets
+  `[A_l, A_m]` identify words up to rotation by `g`, so the quadratic rows
+  never carry torsion and dead directions of the pure quadratic rows are
+  counted by necklaces. `∂_l(x^m)` is `m/g` times one cyclic class, and
+  `∂_m(x^l)` is `l/g` times another. For the 20 pairs with `l + m ≤ 11`
+  (computed on cyclic words, which is exact since
+  `∂(ab) - ∂(ba) = [∂a, b] + [a, ∂b]`): the two classes have order exactly
+  `m/g` and `l/g`, the largest invariant factor is `lm/g²`, and its primes
+  are the only primes of the torsion. That the orders divide `m/g`, `l/g`
+  is the argument above; "exactly", and the largest factor `lm/g²`, are
+  computed only. The smaller factors (the extra 2 at `(3,4)`, `(4,5)`) are
+  not explained.
+- *Frobenius* (linear lattice). `∂_{pl} ≡ ∂_l^p (mod p)` as derivations:
+  with `u = x⁻¹ - z⁻¹` (in a completion), `∂_n u = -z^n u` and
+  `∂_n z = 0`, so `∂_l^p u = (-1)^p z^{pl} u ≡ ∂_{pl} u (mod p)`. (A sketch,
+  checked on `x` and `y` for ten pairs `(p, l)`, not formalized.) So when
+  `m = pl` the image of `∂_m` drops into that of `∂_l` modulo `p`, and the
+  sum `∂_l A + ∂_m A` acquires `p`-torsion: observed at `(1,2)`, `(1,3)`,
+  `(1,4)`, `(2,4)`, `(2,6)`, `(3,6)`, and nowhere else among the pairs
+  tried. Each `∂_l A` alone is saturated in every case computed.
+
+*Empty slots and interior.* Split `F(a,b) = F(a,0) + F(0,b) + [a,b]`.
+For the twelve pairs computed (`l + m ≤ 9`), the bracket rows alone are
+saturated, and outside the Frobenius pairs the "empty-slot" rows
+`F(a,0)`, `F(0,b)` alone are saturated too: the torsion appears only in the
+sum, as the values of a symmetric MZV come only from combining the
+boundary terms (empty word) with the interior splits. The reversal
+`S(w) = (-1)^{|w|} rev(w)` preserves `L` for `(1,2)`, `(2,3)`, `(2,4)`,
+`(2,5)`, `(3,4)`.
+
+*All splits of one degree together.* For fixed `n`, add up the lattices of
+all pairs with `l + m = n` (`1 ≤ l ≤ n/2`). The bracket part is then exactly
+`[A, A]_n`, and its quotient is the free module on necklaces of length `n`;
+the cokernel (computed on necklaces):
+
+| `n` | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| necklaces | 4 | 6 | 8 | 14 | 20 | 36 | 60 | 108 | 188 | 352 |
+| free rank | 2 | 2 | 2 | 4 | 4 | 9 | 14 | 26 | 42 | 86 |
+| largest torsion | 2 | 6 | 12 | 60 | 60 | 420 | 840 | 2520 | 2520 | 27720 |
+
+The largest invariant factor equals `lcm(1, ..., n-1)` for every `n` in the
+table (a conjecture from ten values; consistent with the cyclic classes of
+`x^k` having order `k`). So what the top degree reconstructs, layer by
+layer, is the degree-`n` part of `ℚ⟨x,y⟩` modulo commutators (cyclic
+words), plus torsion at primes below `n`; the order of letters inside a
+cyclic word is not recovered from the top degree alone. All torsion here
+lies at primes `< n`, hence is erased in `𝒜`.
 
 ### AC5 — Finite MZVs as sections, ultraproducts as stalks (non-constructive)
 

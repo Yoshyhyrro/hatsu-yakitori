@@ -36,13 +36,20 @@
 --     on L (Lemma 2).  So rank L ≤ 28.
 --   * `flat-*`: the flat twists (z^2, 0), (0, z^3) and (z^2, z^3) have zero
 --     curvature, the bracket included.
+--   * `d2-xxx`, `d3-xx`, `v-is-h′-minus-h`, `six-v-explained`: where the 6
+--     comes from.  Modulo brackets ∂_2 (xxx) = 3 h and ∂_3 (xx) = 2 h′
+--     (x³ and x² are cyclic words of length 3 and 2), and v = h′ - h; with
+--     `three-h-in-L`, `two-h′-in-L`, `h-not-in-L`, `two-h-not-in-L` and
+--     `h′-not-in-L`, the classes of h and h′ have order exactly 3 and 2.
 --
 -- Not proved: rank L = 28 exactly (the lower bound needs a 28x28 minor or
 -- an elimination, done only outside Agda), hence not the full statement
 -- A_5(ℤ) / L ≅ ℤ^4 ⊕ ℤ/6; that the four dead functionals are the whole
 -- dead dual; anything for K ≠ 6.  Exact computations outside Agda (Smith
 -- normal form) are recorded in `note/AbelianCurseHypotheses.lagda.md`
--- (AC4 probe, "Integral curvature lattice at K = 6").
+-- (AC4 probe, "Integral curvature lattice at K = 6" and "Other resonance
+-- points over ℤ").  The new section was type-checked under Agda 2.6.3 /
+-- standard-library 2.1.1 only.
 module CayleyDicksonQuiver.AbelianCurse.TruncatedCurvatureTorsion where
 
 open import CayleyDicksonQuiver.AbelianCurse.FreeLie
@@ -493,3 +500,99 @@ flat-right = refl
 
 flat-both : curvature (zpow 2) (zpow 3) ≡ []
 flat-both = refl
+------------------------------------------------------------------------
+-- Where the 6 comes from: x³ and x² are cyclic words
+------------------------------------------------------------------------
+-- Modulo the brackets [A₂, A₃], a word of A₅ equals its rotation by two
+-- letters, u - rot²(u) = [u₁u₂, u₃u₄u₅], hence its rotation by any number of
+-- letters (gcd (2, 5) = 1).  ∂_2 (xxx) is the sum of the three rotations of
+-- x x x z y that put x z y in place of one x, and ∂_3 (xx) the sum of the two
+-- rotations of x x z z y, so
+--
+--     ∂_2 (xxx) = 3 h  + B ,     h  = xxxxy + xxxyy               (x³ z y)
+--     ∂_3 (xx)  = 2 h′ + B′,     h′ = xxxxy + xxxyy + xxyxy + xxyyy (x² z² y)
+--
+-- with B, B′ in the bracket span, and v = h′ - h literally.  Hence
+-- 6 v = 3 (2 h′) - 2 (3 h) ∈ L, and the 6 is lcm (3, 2): the length of the
+-- cyclic word x³ that ∂_2 hits and that of x² that ∂_3 hits.  The
+-- certificates lam₃ and lam₂ show h, 2 h ∉ L and h′ ∉ L, so in A₅(ℤ) / L the
+-- class of h has order exactly 3, that of h′ exactly 2, and v = h′ - h
+-- order 6 (`order-exactly-6`).
+--
+-- (Outside Agda, for every pair (l, m) with l + m ≤ 11, the same mechanism
+-- gives classes of order m / g and l / g, g = gcd (l, m), and the largest
+-- invariant factor of the mixed-resonance lattice is l m / g²;
+-- see the note.)
+
+h h′ : NCPoly
+h  = poly (t "xxxxy" (pos 1) ∷ t "xxxyy" (pos 1) ∷ [])
+h′ = poly (t "xxxxy" (pos 1) ∷ t "xxxyy" (pos 1) ∷ t "xxyxy" (pos 1) ∷ t "xxyyy" (pos 1) ∷ [])
+
+bracket-h : NCPoly
+bracket-h = foldr nc-add-sum []
+  ( br (pos 2) "xx" "xyx" ∷ br (pos 1) "xx" "yxx" ∷ br (pos 2) "xx" "yyx"
+  ∷ br (pos 2) "xy" "xxx" ∷ br (pos 1) "xy" "yxx"
+  ∷ br (pos 1) "yx" "xxx" ∷ br (pos 1) "yx" "xxy"
+  ∷ br (pos 2) "yy" "xxx"
+  ∷ [] )
+
+bracket-h′ : NCPoly
+bracket-h′ = foldr nc-add-sum []
+  ( br (pos 1) "xx" "xyx" ∷ br (pos 1) "xx" "yyx"
+  ∷ br (pos 1) "xy" "xxx" ∷ br (pos 1) "xy" "xxy" ∷ br (pos 1) "xy" "xyx"
+  ∷ br (pos 1) "xy" "yyx"
+  ∷ br (pos 1) "yy" "xxx" ∷ br (pos 1) "yy" "xxy"
+  ∷ [] )
+
+-- ∂_2 (xxx) = 3 h + B and ∂_3 (xx) = 2 h′ + B′, as identities of `NCPoly`.
+d2-xxx : nc-sub (partial 2 (mono (wd "xxx"))) (nc-add-sum (nc-scale (pos 3) h) bracket-h) ≡ []
+d2-xxx = refl
+
+d3-xx : nc-sub (partial 3 (mono (wd "xx"))) (nc-add-sum (nc-scale (pos 2) h′) bracket-h′) ≡ []
+d3-xx = refl
+
+v-is-h′-minus-h : nc-sub v (nc-sub h′ h) ≡ []
+v-is-h′-minus-h = refl
+
+-- The combination behind `six-v-identity`: 6 v = 3 (∂_3 (xx) - B′) - 2 (∂_2 (xxx) - B).
+six-v-explained :
+  nc-sub (nc-scale (pos 6) v)
+         (nc-sub (nc-scale (pos 3) (nc-sub (partial 3 (mono (wd "xx"))) bracket-h′))
+                 (nc-scale (pos 2) (nc-sub (partial 2 (mono (wd "xxx"))) bracket-h)))
+  ≡ []
+six-v-explained = refl
+
+-- The same, read against the generators: 3 h = F(0, xxx) - B, 2 h′ = -F(xx, 0) - B′.
+c₃ c₂′ : Row
+c₃ = pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 1 ∷ pos 0 ∷ pos 0 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ - pos 2 ∷ pos 0
+   ∷ - pos 1 ∷ pos 0 ∷ - pos 2 ∷ pos 0 ∷ - pos 2 ∷ pos 0 ∷ pos 0 ∷ pos 0
+   ∷ - pos 1 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ - pos 1 ∷ - pos 1 ∷ pos 0 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ - pos 2 ∷ pos 0 ∷ pos 0 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0
+   ∷ []
+c₂′ = - pos 1 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ - pos 1 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ - pos 1 ∷ pos 0 ∷ - pos 1 ∷ - pos 1 ∷ - pos 1 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ - pos 1 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ - pos 1 ∷ - pos 1 ∷ pos 0 ∷ pos 0
+   ∷ pos 0 ∷ pos 0 ∷ pos 0 ∷ pos 0
+   ∷ []
+
+three-h-in-L : coeffs (nc-scale (pos 3) h) ≡ coeffs (lincomb c₃ generators)
+three-h-in-L = refl
+
+two-h′-in-L : coeffs (nc-scale (pos 2) h′) ≡ coeffs (lincomb c₂′ generators)
+two-h′-in-L = refl
+
+h-not-in-L : (cs : Row) → ¬ (coeffs h ≡ coeffs (lincomb cs generators))
+h-not-in-L = not-in-L (pos 3) lam₃ lam₃-div3-on-L h
+  (toWitnessFalse {a? = pos 3 ∣? dot lam₃ (coeffs h)} tt)
+
+two-h-not-in-L : (cs : Row) → ¬ (coeffs (nc-scale (pos 2) h) ≡ coeffs (lincomb cs generators))
+two-h-not-in-L = not-in-L (pos 3) lam₃ lam₃-div3-on-L (nc-scale (pos 2) h)
+  (toWitnessFalse {a? = pos 3 ∣? dot lam₃ (coeffs (nc-scale (pos 2) h))} tt)
+
+h′-not-in-L : (cs : Row) → ¬ (coeffs h′ ≡ coeffs (lincomb cs generators))
+h′-not-in-L = not-in-L (pos 2) lam₂ lam₂-even-on-L h′
+  (toWitnessFalse {a? = pos 2 ∣? dot lam₂ (coeffs h′)} tt)
