@@ -1273,6 +1273,114 @@ the readings I2 and I3 of `Pair`. The statement that the group is the full
 `H_3(F_p)` rests on the order `p³` and the explicit isomorphism in the
 checked cases, not on a general proof.
 
+## Cross-reference: four dials (added after H17; a reading guide, no new claims)
+
+Read one at a time, several hypotheses above seem to contradict each other:
+a dependence on `p mod 4` that appears and then disappears (H15), a
+non-abelian condition that is "not from the algebra" (H16), torsion that
+is "only at 2" (H8) beside torsion at 3 and 5 elsewhere. Later work in
+`AbelianCurseHypotheses.lagda.md` and in the `AbelianCurse` modules
+separates four settings ("dials") that these statements implicitly fix. A
+statement here is best read as made at one position of each dial. This
+section only attaches hypotheses to dials and points to where the
+separation was done; except where marked, every fact quoted is recorded
+in the file named.
+
+**Dial 1 -- the prime.** At a prime `p`, a periodic input `u^k` whose
+stabilizer order is prime to `p` (tame) creates no `p`-torsion; only
+wild stabilizers (`p | k`) and the Frobenius defect
+`δ_{p,l} = (∂_{pl} - ∂_l^p)/p` do (`PeriodicWords.trace-power`, `tame`,
+`wild`; `FrobeniusDefect`; AC11). In the curvature lattices of the AC4
+probe this accounts for all `p`-torsion for `p = 3, 5, 7` up to degree 11
+and for `p = 2` up to degree 9; a purely 2-adic residue `(ℤ/2)²` remains at
+degrees 10 and 11 (computed outside Agda, AC11). Bears on: H8 (torsion of
+`L_x` at pair seeds lives at 2 `= N(x)`; deformed seeds add primes such as
+3 in `15 = 3 · 5`), H6 and the kernel dimensions (multiples of 4, not
+powers of 2: `Properties.quantized-kernel-drop-false`). Not established:
+that the 2 of H8 (a norm) and the 2-adic residue of AC11 are the same
+phenomenon.
+
+**Dial 2 -- `S = 0` or `S ≠ 0`** (lower or upper half of `CD 4`,
+`S = fg + gf`). With `f² = g² = -N` and anticommutator `S`, the algebra is
+the Clifford algebra of `q = -N x² + S xy - N y²`, associative for all
+`N, S` (`CliffordAlternator`); `S³ = 4S` (H10) is not a consequence of
+these relations (`S` is free there). As a quaternion algebra it is
+`(-N, (S² - 4N²)/(4N))`. Computed outside Agda (PARI `hilbert`, `N ≤ 6`,
+`0 ≤ S ≤ 2N + 1`): over `ℝ` it is a division algebra for `|S| < 2N`,
+degenerate (nilpotent radical; the Heisenberg contraction) for
+`|S| = 2N`, and `M_2(ℝ)` for `|S| > 2N`; for `S = 0` it is Hamilton's
+`(-1,-1)`, ramified exactly at `2` and `∞`, when `N` is a sum of two
+squares (checked `N ≤ 15`), in particular for every seed `N = 1 + c²`
+(checked `c ≤ 7`), while for `S ≠ 0` the ramified finite prime moves
+(3, 5, 7, 11, ...). Bears on:
+
+- H15 (`S = 0`): the existence of two-term null seeds requires
+  `c² ≡ -1 (mod p)`, i.e. that `p` splits in `ℚ(i)`. Hamilton's algebra
+  contains `ℚ(i)` and ramifies only where `ℚ(i)` does not split (`2`,
+  `∞`); so the `p mod 4` dependence of H15 and the ramification of `ℍ` at 2
+  are two aspects of the same field `ℚ(i)` (a standard fact, not checked
+  here). The condition is abelian (a character mod 4).
+- H16 (`S ≠ 0`): the existence condition comes from a cover containing
+  `ℚ(∛2)` and is non-abelian.
+- H17 (Heisenberg `H_3(F_p)`): the group-theoretic content is formalized in
+  `CliffordContraction` (Layer 5: `commutator-formula`,
+  `even-central-is-commutator`) and `CliffordSectors` (a central character
+  `χ_k` of modulus `M` is trivial iff `M | 2k`, independently of the gauge;
+  covers `×n` kill it iff `M | 2kn²`). The 2 in `[X,Y] = 2Z` makes `p = 2`
+  special here too.
+
+**Dial 3 -- fixed or paired under an involution.** H4 defines on-shell
+(paired with itself) and off-shell (paired with another point) for an
+involution, without an instance beyond the smallest case. The reversal
+with sign, `τ(w) = (-1)^{|w|} rev(w)`, is such an involution on cyclic
+words; it preserves the curvature lattices tested, and in the Clifford
+quotients it descends to quaternion conjugation. Achiral necklaces are its
+on-shell points, chiral pairs its off-shell points. The 2-adic residue of
+dial 1 splits accordingly: one `ℤ/2` in the eigenlattice that contains
+the achiral necklaces, one in the gluing of the two eigenlattices, which
+cannot be split over `ℤ_2` (computed outside Agda, AC11). This has the
+shape of the non-splitting of the Hurwitz order into real and pure parts
+at its ramified prime 2; no map between the two is constructed. Bears on:
+H4, and H7 (tangent space and real/imaginary parts, still open).
+
+**Dial 4 -- the vocabulary or integral structure.** Which seeds are
+allowed, which lattice is used to count, and which relations a path
+category has. Most apparent contradictions sit here:
+
+- H15: the `p mod 4` dependence holds for two-term seeds and disappears
+  for three-term seeds (H15's own caveat).
+- H16: the non-abelian dependence comes from the cubic constraint and
+  disappears on the conic (H16's own caveat).
+- AC4 probe: the torsion `lcm(1, ..., n-1)` of the curvature lattices
+  disappears up to degree 7 when periodic inputs are divided by their
+  symmetry factors (AC11).
+- H12 and the quiver: `PathEquiv` has no generating relation, so it is
+  equality; "arrows of equal associator type are equivalent" is false as a
+  lemma for every four-valued type (`Properties.associator-determines-equiv-false`)
+  and has to be a constructor (`AssociatorRelation.PathEquivT`); then
+  `Arrow ↦ get-linear-map` factors through no four-valued type
+  (`AssociatorRelation.NoGo`), while the word of types does
+  (`TypeWord`). The rank-based kernel dimensions along the I1 reading are
+  `16 → 4 → {2, 0} → 0`, not the stand-in `16 → 15 → 14 → ...`.
+
+Hypotheses not touched by any dial: H1 (a sanity check), H2, H3 (no
+structure to state them against), H9, H11, H13 (consistent with the
+kernel counts of dial 1, nothing new), H14 (its `p`-dependent vertex label
+is a dial-4 phenomenon of the same kind as H15; not re-examined).
+
+| | dial 1: prime | dial 2: `S` | dial 3: involution | dial 4: vocabulary |
+|---|---|---|---|---|
+| H4 | | | on/off-shell = achiral/chiral | |
+| H5, H6, H13 | kernel dims | | | stand-in vs rank |
+| H7 | | | real/imaginary (open) | |
+| H8 | torsion at 2 = `N(x)` | | | |
+| H10 | | `S³ = 4S` not from the relations | | |
+| H12 | | | | `PathEquiv` relations |
+| H14 | | | | `p`-dependent label |
+| H15 | | `S = 0`, abelian (`ℚ(i)`) | | two-term seeds |
+| H16 | | `S ≠ 0`, non-abelian | | cubic constraint |
+| H17 | `p = 2` special | Heisenberg contraction | | |
+
 ## Not pursuing
 
 Went looking for a literature connection between Cayley-Dickson
