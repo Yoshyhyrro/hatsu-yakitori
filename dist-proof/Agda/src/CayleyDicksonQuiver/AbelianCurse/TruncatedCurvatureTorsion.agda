@@ -37,6 +37,8 @@
 --   * `flat-*`: the flat twists (z^2, 0), (0, z^3) and (z^2, z^3) have zero
 --     curvature, the bracket included.
 --   * `d2-xxx`, `d3-xx`, `v-is-h′-minus-h`, `six-v-explained`: where the 6
+--     (the general form, for every periodic word u^k and every prime p, is
+--     `PeriodicWords.trace-power`, `tame`, `wild`)
 --     comes from.  Modulo brackets ∂_2 (xxx) = 3 h and ∂_3 (xx) = 2 h′
 --     (x³ and x² are cyclic words of length 3 and 2), and v = h′ - h; with
 --     `three-h-in-L`, `two-h′-in-L`, `h-not-in-L`, `two-h-not-in-L` and

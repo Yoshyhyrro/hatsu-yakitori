@@ -868,6 +868,47 @@ and indefinite from `n = 6` on (signatures `(3,1)`, `(1,3)`, `(6,3)`,
 determinants carry primes without visible structure (173 at `n = 9`, 8443
 at `n = 10`), so the weight `period(c)` is probably not the natural one.
 
+*Prime by prime* (outside Agda, all splits of degree `n`, `n ≤ 11`,
+`p ∈ {2, 3, 5, 7}`). Over `ℤ_p` the torsion separates by prime. Dividing
+the rows of periodic inputs by the part of the symmetry factor prime to
+`p` (the tame part) does not change the `p`-torsion; dividing by its
+`p`-part (the wild part) and adding the rows of `δ_{p,l}` for that `p`
+alone removes all of it for `p = 3, 5, 7` up to `n = 11`, and for `p = 2`
+up to `n = 9`. The residue at `n = 10, 11` is purely 2-adic. Split by the
+reversal `τ` (the analogue of quaternion conjugation), it is invisible in
+the `τ`-eigenlattices except for one `ℤ/2`, which lies in the eigenspace
+that contains the achiral necklaces (`τ`-even for `n = 10`, `τ`-odd for
+`n = 11`); in the projection to that eigenspace a single class of depth
+`ℤ/4` appears exactly at `n = 10, 11`. The other `ℤ/2` lies in the gluing
+of the two eigenlattices, which over `ℤ_2` cannot be split. That is the
+same kind of obstruction as the non-splitting of the Hurwitz order into
+real and pure parts (2 is its ramified prime); no map between the two
+settings is constructed. The residual classes are not detected by any
+mod-2 functional that depends only on the number of `y`, the number of
+runs, the period or chirality (one of the two at `n = 11` is detected by a
+function of the number of `y` and the number of runs, without the pattern
+of `ε` or `ω`), so they are not a Jacobi-type character of such counts.
+
+*General form for periodic words* (`PeriodicWords`, `--safe`; Agda 2.6.3 /
+standard-library 2.1.1 only; four false variants rejected). In any ring,
+for any derivation `D` and any trace `τ` (additive, `τ(ab) = τ(ba)`):
+
+- `trace-power`: `τ(D(u^k)) = k · τ(D u · u^{k-1})` for all `k ≥ 1`.
+  `d2-xxx` and `d3-xx` of `TruncatedCurvatureTorsion` are the cases
+  `u = x`, `k = 3, 2`.
+- `tame`: if `a k = 1 + b p`, then `a · τ(D(u^k)) = c + p · (b c)`,
+  `c = τ(D u · u^{k-1})`; `wild`: if `k = p^e k₀`,
+  `τ(D(u^k)) = p^e · (k₀ c)`.
+- `even-⊗`, `even-⊕`, `even-word`: for derivations `D`, `D′`, if
+  `D′ a = D(D a) + 2y_a` on letters, then also on every word and every sum
+  (witness `y_a b + a y_b - D a · D b` at `a b`). With `D = ∂_2`,
+  `D′ = ∂_4` and `FrobeniusDefect.defect-even-x`, `-y`, this would make
+  `(∂_4 - ∂_2²)/2` integral on the whole free algebra; that instantiation is
+  not formalized (`NCPoly` is not packaged as a ring), and odd `p` is not
+  done.
+- `DualNumbers`: an instance with a nonzero derivation (`ℤ[ε]/(ε²)`,
+  `D(a + bε) = bε`), checked at `u = 1 + ε`, `k = 3`.
+
 Reading against the Abelian Curse. `U` loses the torsion classes; the
 symmetry factor and the defect `δ_{p,l}` produce them, and in the case
 checked in Agda the defect produces all of them. Not stated against

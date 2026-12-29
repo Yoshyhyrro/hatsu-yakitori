@@ -43,6 +43,9 @@
 -- and B + δ(A_2) is saturated, so the defect produces all of the torsion here.
 -- Not proved in Agda: that the torsion is no larger than (ℤ/2)³; the
 -- congruence for all polynomials and all (p, l); anything beyond this degree.
+-- (`PeriodicWords.even-word` proves, for p = 2 in any ring, that a defect
+-- that is even on the letters is even on every word; its instantiation in
+-- the free algebra is not formalized.)
 --
 -- Type-checked under Agda 2.6.3 / standard-library 2.1.1 only.
 module CayleyDicksonQuiver.AbelianCurse.FrobeniusDefect where
